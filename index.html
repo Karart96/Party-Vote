@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Party Vote</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c27;
+    --border: rgba(255,255,255,0.08);
+    --accent: #c8ff00;
+    --accent2: #7b5ea7;
+    --text: #f0f0f0;
+    --muted: #888;
+    --danger: #ff4d4d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, .syne { font-family: 'Syne', sans-serif; }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* LANDING */
+  #landing {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, rgba(123,94,167,0.25) 0%, transparent 60%);
+  }
+  .logo-mark {
+    width: 72px; height: 72px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 2rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -2px;
+  }
+  #landing h1 { font-size: clamp(2.5rem, 8vw, 4rem); font-weight: 800; letter-spacing: -2px; line-height: 1; margin-bottom: 0.5rem; }
+  #landing p { color: var(--muted); font-size: 1.1rem; margin-bottom: 3rem; }
+  .btn-group { display: flex; flex-direction: column; gap: 1rem; width: 100%; max-width: 320px; }
+  .btn {
+    padding: 1rem 2rem;
+    border-radius: 100px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    text-align: center;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #d4ff1a; transform: translateY(-1px); }
+  .btn-secondary { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.3); background: var(--surface); }
+  .btn-accent { background: var(--accent2); color: #fff; }
+  .btn-accent:hover { background: #9070c0; transform: translateY(-1px); }
+  .btn:active { transform: scale(0.97); }
+
+  /* SETUP */
+  #setup {
+    padding: 2rem 1.5rem;
+    max-width: 540px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .setup-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+  .back-btn { background: var(--surface2); border: none; color: var(--muted); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+  .back-btn:hover { color: var(--text); background: var(--surface); }
+  #setup h2 { font-size: 1.6rem; font-weight: 700; }
+  .input-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+  input[type="text"] {
+    flex: 1;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus { border-color: var(--accent2); }
+  input[type="text"]::placeholder { color: var(--muted); }
+  .add-btn {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--accent);
+    font-size: 1.4rem;
+    width: 48px;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .add-btn:hover { background: var(--surface); border-color: var(--accent); }
+  #presenter-list { list-style: none; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 8px; }
+  #presenter-list li {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .presenter-num { width: 28px; height: 28px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--muted); font-weight: 500; flex-shrink: 0; margin-right: 10px; }
+  .presenter-name { flex: 1; font-size: 0.95rem; }
+  .del-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; padding: 4px; transition: color 0.2s; line-height: 1; }
+  .del-btn:hover { color: var(--danger); }
+  .hint { font-size: 0.8rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.5; }
+  .pass-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 2rem; }
+  .pass-row label { font-size: 0.85rem; color: var(--muted); }
+
+  /* VOTER */
+  #voter {
+    padding: 2rem 1.5rem;
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .event-header { text-align: center; margin-bottom: 2.5rem; }
+  .event-tag { display: inline-block; background: rgba(200,255,0,0.12); color: var(--accent); border: 1px solid rgba(200,255,0,0.3); border-radius: 100px; font-size: 0.75rem; font-weight: 500; padding: 4px 12px; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 1rem; }
+  .event-header h2 { font-size: 1.8rem; font-weight: 800; letter-spacing: -1px; }
+  .event-header p { color: var(--muted); font-size: 0.9rem; margin-top: 0.4rem; }
+  .vote-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 2rem; }
+  .vote-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+  .vote-card:hover { border-color: rgba(123,94,167,0.5); background: var(--surface2); }
+  .vote-card.selected { border-color: var(--accent); background: rgba(200,255,0,0.06); }
+  .vote-card.selected .vote-check { background: var(--accent); border-color: var(--accent); }
+  .vote-card.selected .vote-check::after { content: '✓'; color: #000; font-size: 12px; }
+  .vote-check {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    font-weight: 700;
+  }
+  .vote-label { font-size: 1rem; font-weight: 500; }
+  .vote-num { margin-left: auto; color: var(--muted); font-size: 0.85rem; }
+
+  /* VOTED */
+  #voted {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+  }
+  .big-icon { font-size: 4rem; margin-bottom: 1.5rem; }
+  #voted h2 { font-size: 2rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 0.75rem; }
+  #voted p { color: var(--muted); max-width: 260px; line-height: 1.6; }
+  .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    width: 8px; height: 8px;
+    top: -10px;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* HOST LOGIN */
+  #host-login {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+  }
+  .login-card h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .login-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 0.75rem; min-height: 1.2rem; }
+
+  /* HOST DASHBOARD */
+  #host-dashboard { padding: 2rem 1.5rem; max-width: 600px; margin: 0 auto; width: 100%; }
+  .dash-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+  .dash-header h2 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; }
+  .host-tag { display: inline-block; background: rgba(123,94,167,0.2); color: #a07cd4; border: 1px solid rgba(123,94,167,0.3); border-radius: 100px; font-size: 0.7rem; font-weight: 500; padding: 3px 10px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 1rem; text-align: center; }
+  .stat-num { font-size: 1.8rem; font-weight: 800; font-family: 'Syne', sans-serif; }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .section-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 1rem; }
+  .results-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 2rem; }
+  .result-item {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .result-item.revealed { border-color: rgba(200,255,0,0.2); }
+  .result-item.winner { border-color: var(--accent); background: rgba(200,255,0,0.06); }
+  .result-bar {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: rgba(200,255,0,0.06);
+    transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    width: 0;
+  }
+  .result-rank { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--muted); width: 28px; text-align: center; flex-shrink: 0; position: relative; z-index: 1; }
+  .result-rank.gold { color: #FFD700; }
+  .result-rank.silver { color: #C0C0C0; }
+  .result-rank.bronze { color: #CD7F32; }
+  .result-name { flex: 1; font-weight: 500; position: relative; z-index: 1; }
+  .result-votes { font-size: 0.85rem; color: var(--muted); position: relative; z-index: 1; }
+  .result-votes.revealed { color: var(--text); font-weight: 600; }
+  .result-pct { font-size: 0.75rem; color: var(--muted); position: relative; z-index: 1; margin-left: 4px; }
+  .hidden-badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 100px; font-size: 0.7rem; color: var(--muted); padding: 2px 8px; }
+  .reveal-btn {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s;
+    margin-bottom: 1rem;
+  }
+  .reveal-btn:hover { background: #d4ff1a; transform: translateY(-1px); }
+  .reveal-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .share-section { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 1.25rem; margin-bottom: 1.5rem; }
+  .share-section p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
+  .qr-placeholder { background: var(--surface2); border-radius: 10px; padding: 1rem; text-align: center; font-size: 0.8rem; color: var(--muted); border: 1px dashed var(--border); }
+  .voter-link { word-break: break-all; font-size: 0.8rem; color: var(--accent2); margin-top: 0.75rem; background: var(--surface2); border-radius: 8px; padding: 0.5rem 0.75rem; display: block; cursor: pointer; border: 1px solid rgba(123,94,167,0.3); }
+  .voter-link:hover { border-color: rgba(123,94,167,0.6); }
+  .copied-msg { font-size: 0.75rem; color: var(--accent); margin-top: 0.5rem; opacity: 0; transition: opacity 0.3s; }
+  .copied-msg.show { opacity: 1; }
+
+  /* REVEAL ANIMATION */
+  @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .pop { animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+
+  /* Responsive */
+  @media (max-width: 380px) {
+    .stats-row { grid-template-columns: repeat(3, 1fr); }
+    .stat-num { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div class="screen active" id="landing">
+  <div class="logo-mark">V</div>
+  <h1 class="syne">PARTY<br>VOTE</h1>
+  <p>Live anonymous voting for your presentations</p>
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="showSetup()">Host a session</button>
+    <button class="btn btn-secondary" onclick="showVoter()">I'm a voter</button>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div class="screen" id="setup">
+  <div class="setup-header">
+    <button class="back-btn" onclick="show('landing')">←</button>
+    <h2 class="syne">Set up your session</h2>
+  </div>
+  <p class="hint">Add all presenter names. Then share the voter link with your audience on the day.</p>
+  <div class="input-row">
+    <input type="text" id="presenter-input" placeholder="Presenter name..." maxlength="40" onkeydown="if(event.key==='Enter')addPresenter()">
+    <button class="add-btn" onclick="addPresenter()">+</button>
+  </div>
+  <ul id="presenter-list"></ul>
+  <div class="pass-row">
+    <label>Host password (to access results)</label>
+    <input type="text" id="host-pass" placeholder="Choose a password..." maxlength="30">
+  </div>
+  <button class="btn btn-primary" onclick="launchSession()" style="width:100%">Launch session →</button>
+</div>
+
+<!-- VOTER VIEW -->
+<div class="screen" id="voter">
+  <div class="event-header">
+    <div class="event-tag">Live voting</div>
+    <h2 class="syne" id="voter-title">Best Presentation</h2>
+    <p>Choose your favourite — one vote only</p>
+  </div>
+  <div class="vote-grid" id="vote-grid"></div>
+  <button class="btn btn-primary" style="width:100%" id="submit-vote-btn" onclick="submitVote()">Submit my vote</button>
+</div>
+
+<!-- VOTED CONFIRMATION -->
+<div class="screen" id="voted">
+  <div class="confetti-container" id="confetti"></div>
+  <div class="big-icon">🗳️</div>
+  <h2 class="syne">Vote submitted!</h2>
+  <p>Your vote has been recorded anonymously. Results will be revealed by the host.</p>
+</div>
+
+<!-- HOST LOGIN -->
+<div class="screen" id="host-login">
+  <div class="login-card">
+    <div style="font-size:2rem;margin-bottom:1rem">🔐</div>
+    <h2 class="syne">Host access</h2>
+    <p>Enter your host password to view and reveal results</p>
+    <input type="text" id="login-pass" placeholder="Password..." style="width:100%;margin-bottom:0.5rem" onkeydown="if(event.key==='Enter')hostLogin()">
+    <button class="btn btn-accent" style="width:100%" onclick="hostLogin()">Enter</button>
+    <div class="error-msg" id="login-error"></div>
+  </div>
+</div>
+
+<!-- HOST DASHBOARD -->
+<div class="screen" id="host-dashboard">
+  <div class="dash-header">
+    <div>
+      <div class="host-tag">Host view</div>
+      <h2 class="syne">Live results</h2>
+    </div>
+    <button class="btn btn-secondary" style="padding:0.5rem 1rem;font-size:0.85rem" onclick="show('landing')">← Exit</button>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">Votes cast</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-presenters">0</div>
+      <div class="stat-label">Presenters</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-lead">—</div>
+      <div class="stat-label">Leading</div>
+    </div>
+  </div>
+
+  <div class="share-section">
+    <div class="section-title">Voter link</div>
+    <p>Share this with your audience so they can vote from their phones</p>
+    <div class="qr-placeholder" id="qr-area">
+      📱 Scan the QR code or use the link below<br>
+      <small style="color:var(--muted);font-size:0.7rem">QR code: paste the voter link into <a href="https://qr-code-generator.com" target="_blank" style="color:var(--accent2)">qr-code-generator.com</a></small>
+    </div>
+    <div class="voter-link" id="voter-link-display" onclick="copyLink()">Click to copy voter link</div>
+    <div class="copied-msg" id="copied-msg">Copied!</div>
+  </div>
+
+  <div class="section-title">Results</div>
+  <div class="results-list" id="results-list"></div>
+
+  <button class="reveal-btn" id="reveal-btn" onclick="revealResults()">🎉 Reveal results to everyone</button>
+  <button class="btn btn-secondary" style="width:100%;margin-bottom:2rem" onclick="refreshResults()">↻ Refresh votes</button>
+</div>
+
+<script>
+  // STATE
+  let state = {
+    presenters: [],
+    hostPass: '',
+    votes: {},      // { presenterName: count }
+    votedKey: null, // localStorage key to check if voted
+    revealed: false,
+    voterPage: false
+  };
+
+  // PERSISTENCE
+  function save() {
+    try { localStorage.setItem('partyvote_state', JSON.stringify(state)); } catch(e){}
+  }
+  function load() {
+    try {
+      const s = localStorage.getItem('partyvote_state');
+      if (s) state = JSON.parse(s);
+    } catch(e){}
+  }
+  load();
+
+  // ROUTING
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  function showSetup() { show('setup'); renderList(); }
+
+  function showVoter() {
+    if (!state.presenters || state.presenters.length < 2) {
+      // No session, show placeholder
+      state.presenters = [];
+      renderVoteGrid();
+      show('voter');
+      document.getElementById('voter-title').textContent = 'Best Presentation';
+    } else {
+      renderVoteGrid();
+      show('voter');
+    }
+  }
+
+  // SETUP
+  const presenterInput = () => document.getElementById('presenter-input');
+  let presenterDraft = [];
+
+  function renderList() {
+    const ul = document.getElementById('presenter-list');
+    ul.innerHTML = '';
+    presenterDraft.forEach((name, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="presenter-num">${i+1}</span><span class="presenter-name">${name}</span><button class="del-btn" onclick="removePresenter(${i})">×</button>`;
+      ul.appendChild(li);
+    });
+  }
+
+  function addPresenter() {
+    const input = presenterInput();
+    const name = input.value.trim();
+    if (!name) return;
+    if (presenterDraft.includes(name)) { alert('Already added!'); return; }
+    presenterDraft.push(name);
+    input.value = '';
+    renderList();
+    input.focus();
+  }
+
+  function removePresenter(i) {
+    presenterDraft.splice(i, 1);
+    renderList();
+  }
+
+  function launchSession() {
+    if (presenterDraft.length < 2) { alert('Add at least 2 presenters.'); return; }
+    const pass = document.getElementById('host-pass').value.trim();
+    if (!pass) { alert('Please set a host password.'); return; }
+    state.presenters = [...presenterDraft];
+    state.hostPass = pass;
+    state.votes = {};
+    state.presenters.forEach(p => state.votes[p] = 0);
+    state.revealed = false;
+    save();
+    presenterDraft = [];
+    renderVoteGrid();
+    buildDashboard();
+    show('host-dashboard');
+  }
+
+  // VOTER
+  let selectedVote = null;
+
+  function renderVoteGrid() {
+    const grid = document.getElementById('vote-grid');
+    grid.innerHTML = '';
+    selectedVote = null;
+    const btn = document.getElementById('submit-vote-btn');
+    btn.disabled = true;
+    btn.style.opacity = '0.4';
+
+    if (!state.presenters || state.presenters.length === 0) {
+      grid.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem">No session active yet.<br>Ask your host to set one up!</p>';
+      return;
+    }
+
+    state.presenters.forEach((name, i) => {
+      const card = document.createElement('div');
+      card.className = 'vote-card';
+      card.onclick = () => selectVote(name);
+      card.id = `vcard-${i}`;
+      card.innerHTML = `<div class="vote-check" id="vcheck-${i}"></div><div class="vote-label">${name}</div><div class="vote-num">${i+1}</div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  function selectVote(name) {
+    // Check if already voted
+    if (hasVoted()) { return; }
+
+    selectedVote = name;
+    document.querySelectorAll('.vote-card').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.vote-check').forEach(c => c.innerHTML = '');
+
+    state.presenters.forEach((n, i) => {
+      if (n === name) {
+        document.getElementById(`vcard-${i}`).classList.add('selected');
+      }
+    });
+
+    const btn = document.getElementById('submit-vote-btn');
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  }
+
+  function hasVoted() {
+    try { return !!localStorage.getItem('partyvote_voted'); } catch(e) { return false; }
+  }
+
+  function submitVote() {
+    if (!selectedVote) return;
+    if (hasVoted()) { show('voted'); return; }
+
+    // Record vote
+    if (state.votes[selectedVote] !== undefined) {
+      state.votes[selectedVote]++;
+    } else {
+      state.votes[selectedVote] = 1;
+    }
+    save();
+
+    try { localStorage.setItem('partyvote_voted', '1'); } catch(e){}
+    launchConfetti();
+    show('voted');
+  }
+
+  // CONFETTI
+  function launchConfetti() {
+    const container = document.getElementById('confetti');
+    const colors = ['#c8ff00','#7b5ea7','#ffffff','#ff6b6b','#ffd700'];
+    for (let i = 0; i < 60; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+      piece.style.animationDelay = Math.random() * 0.5 + 's';
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+      piece.style.transform = `rotate(${Math.random()*360}deg)`;
+      container.appendChild(piece);
+      setTimeout(() => piece.remove(), 4000);
+    }
+  }
+
+  // HOST LOGIN
+  function hostLogin() {
+    const input = document.getElementById('login-pass').value.trim();
+    const err = document.getElementById('login-error');
+    if (!state.hostPass) { err.textContent = 'No session active. Set one up first.'; return; }
+    if (input === state.hostPass) {
+      err.textContent = '';
+      document.getElementById('login-pass').value = '';
+      buildDashboard();
+      show('host-dashboard');
+    } else {
+      err.textContent = 'Incorrect password. Try again.';
+    }
+  }
+
+  // DASHBOARD
+  function buildDashboard() {
+    document.getElementById('stat-presenters').textContent = state.presenters.length;
+    updateDashboard();
+  }
+
+  function updateDashboard() {
+    const votes = state.votes || {};
+    const total = Object.values(votes).reduce((a,b) => a+b, 0);
+    document.getElementById('stat-total').textContent = total;
+
+    // Find leader
+    let leader = '—', leaderVotes = -1;
+    Object.entries(votes).forEach(([name, v]) => {
+      if (v > leaderVotes) { leaderVotes = v; leader = name.split(' ')[0]; }
+    });
+    document.getElementById('stat-lead').textContent = total > 0 ? leader : '—';
+
+    // Sort presenters by votes
+    const sorted = state.presenters.map(p => ({ name: p, votes: votes[p] || 0 }))
+      .sort((a,b) => b.votes - a.votes);
+
+    const list = document.getElementById('results-list');
+    list.innerHTML = '';
+    sorted.forEach((item, i) => {
+      const pct = total > 0 ? Math.round((item.votes / total) * 100) : 0;
+      const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+      const rankSymbol = i === 0 ? '1' : i === 1 ? '2' : i === 2 ? '3' : (i+1);
+      const isWinner = state.revealed && i === 0 && item.votes > 0;
+
+      const div = document.createElement('div');
+      div.className = `result-item${state.revealed ? ' revealed' : ''}${isWinner ? ' winner' : ''}`;
+
+      if (state.revealed) {
+        div.innerHTML = `
+          <div class="result-bar" style="width:${pct}%"></div>
+          <div class="result-rank ${rankClass}">${rankSymbol}</div>
+          <div class="result-name">${item.name}${isWinner ? ' 🏆' : ''}</div>
+          <div class="result-votes revealed">${item.votes}</div>
+          <div class="result-pct">${pct}%</div>
+        `;
+      } else {
+        div.innerHTML = `
+          <div class="result-rank" style="color:var(--muted)">${i+1}</div>
+          <div class="result-name">${item.name}</div>
+          <span class="hidden-badge">hidden</span>
+        `;
+      }
+      list.appendChild(div);
+    });
+
+    // Voter link
+    const link = window.location.href.split('?')[0] + '?vote=1';
+    document.getElementById('voter-link-display').textContent = link;
+
+    // Reveal button
+    const revealBtn = document.getElementById('reveal-btn');
+    if (state.revealed) {
+      revealBtn.textContent = '✓ Results revealed';
+      revealBtn.disabled = true;
+    } else {
+      revealBtn.textContent = '🎉 Reveal results to everyone';
+      revealBtn.disabled = false;
+    }
+  }
+
+  function revealResults() {
+    state.revealed = true;
+    save();
+    updateDashboard();
+    // Animate bars after a tick
+    setTimeout(() => {
+      document.querySelectorAll('.result-bar').forEach(b => {
+        // Trigger reflow
+        b.style.width = b.style.width;
+      });
+    }, 50);
+    document.getElementById('reveal-btn').textContent = '✓ Results revealed';
+    document.getElementById('reveal-btn').disabled = true;
+  }
+
+  function refreshResults() {
+    load();
+    updateDashboard();
+  }
+
+  function copyLink() {
+    const link = window.location.href.split('?')[0] + '?vote=1';
+    navigator.clipboard.writeText(link).then(() => {
+      const msg = document.getElementById('copied-msg');
+      msg.classList.add('show');
+      setTimeout(() => msg.classList.remove('show'), 2000);
+    });
+  }
+
+  // URL routing
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('vote') === '1') {
+    if (hasVoted()) {
+      show('voted');
+    } else {
+      showVoter();
+    }
+  } else if (params.get('host') === '1') {
+    show('host-login');
+  }
+
+  // Host link from landing
+  document.querySelector('#landing .btn-group').innerHTML += `<button class="btn btn-secondary" style="font-size:0.85rem;padding:0.6rem 1.5rem;border-color:rgba(123,94,167,0.4);color:#a07cd4" onclick="show('host-login')">Host login →</button>`;
+</script>
+</body>
+</html>
